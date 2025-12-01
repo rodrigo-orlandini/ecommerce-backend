@@ -1,0 +1,8 @@
+{
+  "material-icon-theme.files.associations": {
+    "*.test.ts": "test-ts", 
+    "*.spec.ts": "test-ts", 
+    "*.integration.ts": "test-ts",
+    "*.int.ts": "test-ts"
+  },
+}

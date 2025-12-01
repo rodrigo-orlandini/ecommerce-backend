@@ -1,0 +1,23 @@
+import { UsersRepository } from 'src/authentication/application/repositories/users-repository';
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from 'src/@shared/prisma/prisma.service';
+import { Administrator } from 'src/authentication/domain/entities/administrator';
+import { Email } from 'src/authentication/domain/value-objects/email';
+import { PrismaAdminMapper } from '../mappers/prisma-admin-mapper';
+
+@Injectable()
+export class PrismaUsersRepository implements UsersRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async findAdminByEmail(email: Email): Promise<Administrator | null> {
+    const admin = await this.prisma.administrators.findUnique({
+      where: { email: email.getValue() },
+    });
+
+    if (!admin) {
+      return null;
+    }
+
+    return PrismaAdminMapper.toDomain(admin);
+  }
+}

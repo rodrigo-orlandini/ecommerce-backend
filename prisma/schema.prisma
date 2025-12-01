@@ -1,0 +1,255 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "./generated"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Customers {
+  // Por padrão, o prisma utiliza o UUID v4, mas como utilizamos o UUID v7,
+  // a tipagem dele será uma string comum.
+  id String @id
+
+  active    Boolean   @default(true)
+  email     String    @unique
+  password  String    @db.VarChar(128)
+  name      String    @db.VarChar(100)
+  cpf       String    @unique @db.VarChar(11)
+  phone     String?   @db.VarChar(14)
+  birthDate DateTime? @db.Date
+  createdAt DateTime  @default(now())
+
+  address          Addresses[]
+  favoriteProducts WishLists[]
+  productsReviews  ProductReviews[]
+  cart             Carts?
+  orders           Orders[]
+}
+
+model Administrators {
+  id String @id
+
+  active   Boolean @default(true)
+  email    String  @unique
+  password String  @db.VarChar(128)
+  name     String  @db.VarChar(100)
+}
+
+model Addresses {
+  id String @id
+
+  state      String  @db.VarChar(2)
+  city       String  @db.VarChar(100)
+  zipCode    String  @db.VarChar(8)
+  street     String  @db.VarChar(100)
+  number     String  @db.VarChar(10)
+  complement String? @db.VarChar(100)
+  latitude   Float?  @db.DoublePrecision
+  longitude  Float?  @db.DoublePrecision
+
+  // Usado para definir o endereço padrão do cliente
+  isDefault Boolean @default(false)
+
+  customerId String
+  customer   Customers @relation(fields: [customerId], references: [id])
+  orders     Orders[]
+}
+
+model Products {
+  id String @id
+
+  active      Boolean  @default(true)
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  brandId String
+  brand   Brands @relation(fields: [brandId], references: [id])
+
+  skus          Skus[]
+  categories    ProductsCategories[]
+  featuredPosts FeaturedProducts[]
+  reviews       ProductReviews[]
+}
+
+model Categories {
+  id String @id
+
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  products ProductsCategories[]
+}
+
+model ProductsCategories {
+  id String @id
+
+  productId String
+  product   Products @relation(fields: [productId], references: [id])
+
+  categoryId String
+  category   Categories @relation(fields: [categoryId], references: [id])
+}
+
+model Brands {
+  id String @id
+
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  products Products[]
+}
+
+model Skus {
+  id String @id
+
+  active Boolean @default(true)
+  code   String  @unique @db.VarChar(100)
+  price  Decimal @db.Decimal(10, 2)
+  color  String  @db.VarChar(7)
+
+  productId String
+  product   Products @relation(fields: [productId], references: [id])
+
+  wishLists    WishLists[]
+  pictures     SkuPictures[]
+  stockChanges StockChanges[]
+  cartItems    CartItems[]
+  orderItems   OrderItems[]
+}
+
+model WishLists {
+  id String @id
+
+  customerId String
+  customer   Customers @relation(fields: [customerId], references: [id])
+
+  skuId String
+  sku   Skus   @relation(fields: [skuId], references: [id])
+}
+
+model SkuPictures {
+  id String @id
+
+  url String @db.VarChar(255)
+
+  skuId String
+  sku   Skus   @relation(fields: [skuId], references: [id])
+}
+
+model FeaturedProducts {
+  id String @id
+
+  active  Boolean @default(true)
+  postUrl String  @db.VarChar(255)
+
+  productId String
+  product   Products @relation(fields: [productId], references: [id])
+}
+
+model ProductReviews {
+  id String @id
+
+  score     Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  customerId String
+  customer   Customers @relation(fields: [customerId], references: [id])
+
+  productId String
+  product   Products @relation(fields: [productId], references: [id])
+}
+
+model StockChanges {
+  id String @id
+
+  amount Int
+  size   String   @db.VarChar(10)
+  type   String   @db.VarChar(10)
+  date   DateTime @default(now())
+
+  skuId String
+  sku   Skus   @relation(fields: [skuId], references: [id])
+}
+
+model Carts {
+  id String @id
+
+  totalPrice Decimal  @db.Decimal(10, 2)
+  totalItems Int
+  updatedAt  DateTime @updatedAt
+
+  customerId String    @unique
+  customer   Customers @relation(fields: [customerId], references: [id])
+
+  items CartItems[]
+}
+
+model CartItems {
+  id String @id
+
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+  size      String  @db.VarChar(10)
+
+  cartId String
+  cart   Carts  @relation(fields: [cartId], references: [id])
+
+  skuId String
+  sku   Skus   @relation(fields: [skuId], references: [id])
+}
+
+model Orders {
+  id String @id
+
+  totalPrice Decimal     @db.Decimal(10, 2)
+  totalItems Int
+  createdAt  DateTime    @default(now())
+  status     OrderStatus @default(ORDER_PLACED)
+
+  addressId String
+  address   Addresses @relation(fields: [addressId], references: [id])
+
+  customerId String
+  customer   Customers @relation(fields: [customerId], references: [id])
+
+  items OrderItems[]
+}
+
+model OrderItems {
+  id String @id
+
+  quantity  Int
+  unitPrice Decimal @db.Decimal(10, 2)
+  size      String  @db.VarChar(10)
+
+  orderId String
+  order   Orders @relation(fields: [orderId], references: [id])
+
+  skuId String
+  sku   Skus   @relation(fields: [skuId], references: [id])
+}
+
+enum OrderStatus {
+  // O cliente efetuou a compra, mas ainda não foi pago
+  ORDER_PLACED
+  // O pagamento foi confirmado
+  PAID
+  // O pedido saiu da loja para a transportadora
+  SHIPPED
+  // O pedido foi entregue ao cliente
+  DELIVERED
+  // Além de receber o pedido, o cliente também avaliou o produto
+  COMPLETED
+  // O pedido foi cancelado pelo cliente
+  CANCELLED
+}

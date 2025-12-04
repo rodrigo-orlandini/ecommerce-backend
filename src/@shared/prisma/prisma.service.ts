@@ -19,7 +19,5 @@ export class PrismaService extends PrismaClient {
 
     const adapter = new PrismaPg({ connectionString });
     super({ adapter });
-
-    console.log('[PRISMA] Connected to database at', connectionString);
   }
 }

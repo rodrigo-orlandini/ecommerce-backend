@@ -9,7 +9,7 @@
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "npx tsx --test src/**/*.test.ts",
     "test:env": "cross-env NODE_ENV=test npm run dev",
-    "test:integration": "npx tsx --test src/**/*.integration.ts",
+    "test:integration": "npx tsx --test src/**/*.integration.ts --test-concurrency=1",
     "test:watch": "npx tsx --test --watch src/**/*.test.ts"
   },
   "dependencies": {
@@ -18,6 +18,7 @@
     "@nestjs/core": "^11.0.1",
     "@nestjs/jwt": "^11.0.1",
     "@nestjs/passport": "^11.0.5",
+    "@nestjs/swagger": "^11.2.3",
     "@prisma/adapter-pg": "^7.0.1",
     "@prisma/client": "^7.0.1",
     "argon2": "^0.44.0",

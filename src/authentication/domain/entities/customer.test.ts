@@ -4,6 +4,7 @@ import { Customer } from './customer';
 import { Email } from '../value-objects/email';
 import { Cpf } from '../value-objects/cpf';
 import { Phone } from '../value-objects/phone';
+import { UserRole } from './user';
 
 describe('Customer', () => {
   it('should create a complete new customer', () => {
@@ -31,6 +32,7 @@ describe('Customer', () => {
     assert.equal(customer.phone?.getMaskedValue(), '(011) 91234-5678');
     assert.equal(customer.birthDate?.toISOString(), birthDate.toISOString());
     assert.equal(customer.createdAt.toISOString(), createdAt.toISOString());
+    assert.equal(customer.role, UserRole.CUSTOMER);
   });
 
   it('should create a partial new customer', () => {

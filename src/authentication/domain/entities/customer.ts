@@ -1,11 +1,11 @@
 import { Id } from 'src/@core/id';
-import { User, UserProps } from './user';
+import { User, UserProps, UserRole } from './user';
 import { Cpf } from '../value-objects/cpf';
 import { Phone } from '../value-objects/phone';
 import { ValidationResult } from 'src/@shared/types/validation-function';
 import { InvalidEntityCreationError } from 'src/@shared/error/invalid-entity-creation-error';
 
-export interface CustomerProps extends UserProps {
+export interface CustomerProps extends Omit<UserProps, 'role'> {
   cpf: Cpf;
   phone?: Phone;
   birthDate?: Date;
@@ -14,11 +14,28 @@ export interface CustomerProps extends UserProps {
 
 export class Customer extends User {
   constructor(props: CustomerProps, id?: Id) {
-    super(props, id);
+    const userProps: UserProps = {
+      ...props,
+      role: UserRole.CUSTOMER,
+    };
+
+    const validationResult = Customer.validate(userProps);
+
+    if (!validationResult.success) {
+      throw validationResult.error;
+    }
+
+    super(userProps, id);
   }
 
-  protected static validate(props: CustomerProps): ValidationResult {
-    const { createdAt } = props;
+  protected static validate(props: UserProps): ValidationResult {
+    const parentResult = User.validate(props);
+    if (!parentResult.success) {
+      return parentResult;
+    }
+
+    const customerProps = props as unknown as CustomerProps;
+    const { createdAt } = customerProps;
 
     if (!createdAt) {
       const error = new InvalidEntityCreationError('User');
@@ -30,24 +47,21 @@ export class Customer extends User {
     }
 
     return { success: true };
-
-    // Não precisamos validar name, email e password aqui,
-    // pois eles já são validados na classe User.
   }
 
   get cpf(): Cpf {
-    return (this.props as CustomerProps).cpf;
+    return (this.props as unknown as CustomerProps).cpf;
   }
 
   get phone(): Phone | undefined {
-    return (this.props as CustomerProps).phone;
+    return (this.props as unknown as CustomerProps).phone;
   }
 
   get birthDate(): Date | undefined {
-    return (this.props as CustomerProps).birthDate;
+    return (this.props as unknown as CustomerProps).birthDate;
   }
 
   get createdAt(): Date {
-    return (this.props as CustomerProps).createdAt;
+    return (this.props as unknown as CustomerProps).createdAt;
   }
 }

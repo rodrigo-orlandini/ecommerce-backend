@@ -2,6 +2,7 @@ import assert from 'node:assert';
 import { describe, it } from 'node:test';
 import { Email } from '../value-objects/email';
 import { Administrator } from './administrator';
+import { UserRole } from './user';
 
 describe('Administrator', () => {
   it('should create a new administrator', () => {
@@ -17,5 +18,6 @@ describe('Administrator', () => {
     assert.equal(admin.name, 'John Doe');
     assert.equal(admin.email.getValue(), 'john.doe@example.com');
     assert.equal(admin.isActive(), true);
+    assert.equal(admin.role, UserRole.ADMIN);
   });
 });

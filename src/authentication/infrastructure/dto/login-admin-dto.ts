@@ -6,6 +6,7 @@ export class LoginAdminRequestDto {
     description: 'Email do administrador',
     example: 'admin@example.com',
     type: String,
+    required: true,
     format: 'email',
   })
   @IsEmail({}, { message: 'Email inválido' })
@@ -16,9 +17,10 @@ export class LoginAdminRequestDto {
     description: 'Senha do administrador',
     example: 'senha123',
     type: String,
+    required: true,
     format: 'password',
   })
-  @IsString()
+  @IsString({ message: 'A senha está inválida' })
   @IsNotEmpty({ message: 'O campo "senha" é obrigatório' })
   password!: string;
 }

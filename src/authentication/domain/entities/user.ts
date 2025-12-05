@@ -17,6 +17,8 @@ export interface UserProps {
 
   // Senha criptografada do usuário
   password: string;
+
+  role: UserRole;
 }
 
 export abstract class User extends Entity<UserProps> {
@@ -56,5 +58,9 @@ export abstract class User extends Entity<UserProps> {
 
   async isPasswordValid(password: string): Promise<boolean> {
     return await argon2.verify(this.props.password, password);
+  }
+
+  get role(): UserRole {
+    return this.props.role;
   }
 }
